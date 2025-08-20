@@ -3,6 +3,7 @@ import os
 import subprocess
 import uuid
 from os.path import join as pjoin
+from typing import Callable
 
 import numpy as np
 from jinja2 import Environment, Template
@@ -13,6 +14,7 @@ from debug_gym.gym.envs.env import RepoEnv
 from debug_gym.gym.utils import filter_non_utf8
 from debug_gym.llms.base import LLM
 from debug_gym.logger import DebugGymLogger
+from debug_gym.gym.envs.env import EnvInfo
 
 AGENT_REGISTRY = {}
 
@@ -35,12 +37,14 @@ class BaseAgent:
         self,
         config: dict,
         env: RepoEnv,
+        generate_func: Callable | None = None,
         llm: LLM | None = None,
         logger: DebugGymLogger | None = None,
     ):
         self.config = config
         self.env = env
         self.logger = logger or DebugGymLogger("debug-gym")
+        self.generate_func = generate_func
         self.llm = llm
         self._uuid = self.config.get("uuid", str(uuid.uuid4()))
         self._output_path = pjoin(self.config["output_path"], self._uuid)
@@ -219,7 +223,7 @@ class BaseAgent:
         messages.extend(self.build_question_prompt())
         return messages
 
-    def run(self, task_name=None, debug=False):
+    def run(self, task_name=None, debug=False) -> EnvInfo:
         step = 0
         info = None
         max_steps = self.config["max_steps"]
@@ -238,7 +242,7 @@ class BaseAgent:
                     max_score=info.max_score,
                     status="resolved",
                 )
-                return True
+                return info
 
             self.logger.info(
                 "Available tools (in LLM's tool calling format):\n"
@@ -254,7 +258,12 @@ class BaseAgent:
                 )
 
                 messages = self.build_prompt(info)
-                llm_response = self.llm(messages, info.tools)
+                #Use custom generate_func if set
+                if self.generate_func:
+                    llm_response = self.generate_func(messages, info.tools)
+                #Otherwise fall back on original method
+                else:
+                    llm_response = self.llm(messages, info.tools)
 
                 if debug:
                     breakpoint()
@@ -302,7 +311,7 @@ class BaseAgent:
                 max_score=info.max_score,
                 status="resolved" if info.done else "unresolved",
             )
-            return info.done
+            return info
         except Exception:
             # report any error that happens during the run
             self.logger.report_progress(

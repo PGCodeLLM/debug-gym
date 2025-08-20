@@ -1,10 +1,12 @@
 import json
 import logging
+import os
 
 import openai
 import tiktoken
 from openai import NOT_GIVEN, OpenAI
 from transformers import AutoTokenizer
+from tokenizers import Tokenizer
 
 from debug_gym.gym.envs.env import EnvInfo
 from debug_gym.gym.tools.tool import EnvironmentTool, ToolCall
@@ -44,7 +46,10 @@ class OpenAILLM(LLM):
     def tokenize(self, text: str) -> list[str]:
         if getattr(self, "_tk_func", None) is None:
             try:
-                self._tk_func = tiktoken.encoding_for_model(self.tokenizer_name).encode
+                if self.tokenizer_name.startswith("/") and os.path.exists(self.tokenizer_name):
+                    self._tk_func = Tokenizer.from_file(self.tokenizer_name).encode
+                else:
+                    self._tk_func = tiktoken.encoding_for_model(self.tokenizer_name).encode
             except KeyError:
                 try:  # Try to load from transformers.
                     self._tk_func = AutoTokenizer.from_pretrained(

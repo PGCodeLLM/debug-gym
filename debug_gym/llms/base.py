@@ -199,6 +199,8 @@ class LLM(ABC):
         self.config = (
             llm_config or LLMConfigRegistry.from_file(llm_config_file)[model_name]
         )
+        print("CONFIG BLYAT")
+        print(self.config)
         self.tokenizer_name = self.config.tokenizer
         self.context_length = self.config.context_limit * 1000
         self.reasoning_end_token = self.config.reasoning_end_token
@@ -262,10 +264,13 @@ class LLM(ABC):
             from debug_gym.llms import AnthropicLLM
 
             klass = AnthropicLLM
+        elif "litellm" in tags:
+            raise NotImplementedError("Litellm not currently supported")
         else:
             from debug_gym.llms import OpenAILLM
 
             klass = OpenAILLM
+            # raise NotImplementedError("Must specify valid tag")
         llm = klass(llm_name, logger=logger, llm_config=llm_config)
         return llm
 

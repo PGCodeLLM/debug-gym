@@ -1,5 +1,5 @@
 from debug_gym.agents.base_agent import BaseAgent, register_agent
-
+from debug_gym.gym.envs.env import EnvInfo
 
 @register_agent
 class DebugAgent(BaseAgent):
@@ -11,7 +11,7 @@ class DebugAgent(BaseAgent):
 class Debug_5_Agent(DebugAgent):
     name: str = "debug_5_agent"
 
-    def run(self, task_name=None, debug=False):
+    def run(self, task_name=None, debug=False) -> EnvInfo:
         step = 0
         max_steps = self.config["max_steps"]
         try:
@@ -33,7 +33,7 @@ class Debug_5_Agent(DebugAgent):
                     max_score=info.max_score,
                     status="resolved",
                 )
-                return True
+                return info
 
             highscore = info.score
             for step in range(max_steps):
@@ -104,7 +104,7 @@ class Debug_5_Agent(DebugAgent):
                 max_score=info.max_score,
                 status="resolved" if info.done else "unresolved",
             )
-            return info.done
+            return info
         except Exception:
             # report any error that happens during the run
             self.logger.report_progress(
