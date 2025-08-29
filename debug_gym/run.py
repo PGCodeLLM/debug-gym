@@ -176,7 +176,7 @@ def run_agent(args, problem, config):
             env.close()
     return success
 
-
+#Returns SWEBench or AiderEnv
 def create_env(config: dict, logger: DebugGymLogger):
     terminal = select_terminal(config.get("terminal"), logger)
     env_class = select_env(config.get("benchmark"))

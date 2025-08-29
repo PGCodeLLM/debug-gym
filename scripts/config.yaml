@@ -37,6 +37,9 @@ base:
     # Optionally loads a custom system prompt template from a file.
     # system_prompt_template_file: "script/templates/system_prompt.jinja"
 
+debug_gym_agent:
+    tools: ["pdb", "view", "rewrite", "eval"]
+    
 rewrite_agent:
     tools: ["view", "rewrite", "eval"]
 

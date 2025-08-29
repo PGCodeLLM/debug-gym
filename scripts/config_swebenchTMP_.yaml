@@ -2,7 +2,7 @@ base:
     # Environment configs
   output_path: "exps/swebench-lite"
   benchmark: "swebench"
-  problems: "all"    # list of problems, e.g., ["astropy__astropy-12907"], or "all"
+  problems: ["astropy__astropy-12907", "astropy__astropy-14995"]   #"all"  # list of problems, e.g., ["astropy__astropy-12907"], or "all"
   env_kwargs: {"dir_tree_depth": 1, "run_timeout": 300, "dataset_id": "princeton-nlp/SWE-bench_lite",
     "auto_eval_on_rewrite": false, "show_current_breakpoints": false, "show_directory_tree": 
       true, "persistent_breakpoints": true, "auto_list": true}
@@ -21,6 +21,8 @@ base:
     # Optionally loads a custom system prompt template from a file.
     # system_prompt_template_file: "script/templates/system_prompt.jinja"
 
+debug_gym_agent:
+  tools: ["pdb", "view", "rewrite", "eval"]
 rewrite_agent:
   tools: ["view", "rewrite", "listdir", "eval"]
 
